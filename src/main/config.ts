@@ -301,6 +301,8 @@ const DEFAULT_MCP = { instructions: '', persistentUrls: false, suppressUnattribu
 const DEFAULT_CONTROL_API = { enabled: false, allowActions: false } as const;
 /** Off for fresh installs and for every config written before the switch existed. */
 const DEFAULT_PROJECTS = { codeCheckpoints: false } as const;
+/** Off for fresh installs and for every config written before the switch existed. */
+const DEFAULT_REMOTE_WEB = { enabled: false } as const;
 const DEFAULT_COMMAND_ALLOWLIST = { enabled: false, mode: 'allow', rules: [] } as const;
 const commandAllowlistRuleSchema = z.string().max(MAX_COMMAND_ALLOWLIST_RULE_CHARS).superRefine((rule, ctx) => {
   const message = validateCommandAllowlistRule(rule);
@@ -682,7 +684,16 @@ const configSchema = z.object({
     })
     .optional()
     .default({ ...DEFAULT_PROJECTS })
-    .catch({ ...DEFAULT_PROJECTS })
+    .catch({ ...DEFAULT_PROJECTS }),
+  // The remote web listener only ever widens who can reach this app, so like the control API
+  // above a malformed value repairs to off and the rest of the file stays valid.
+  remoteWeb: z
+    .object({
+      enabled: z.boolean().optional().default(DEFAULT_REMOTE_WEB.enabled).catch(DEFAULT_REMOTE_WEB.enabled)
+    })
+    .optional()
+    .default({ ...DEFAULT_REMOTE_WEB })
+    .catch({ ...DEFAULT_REMOTE_WEB })
 });
 
 /**
@@ -718,6 +729,7 @@ export function defaultConfig(platform: NodeJS.Platform = process.platform, rele
     goal: { ...DEFAULT_GOAL },
     mcp: { ...DEFAULT_MCP },
     controlApi: { ...DEFAULT_CONTROL_API },
+    remoteWeb: { ...DEFAULT_REMOTE_WEB },
     projects: { ...DEFAULT_PROJECTS }
   };
 }
@@ -899,8 +911,8 @@ function recalibrateTokens(config: Config): Config {
  * What automatic compaction used to default to, for the same one-time move as above.
  *
  * A config written before 1.7.5 spells the old answer out, so raising the default alone
- * would only ever reach a fresh install. A stored pair that is *exactly* the old default
- * was never a decision — it is what the app wrote for itself — so it moves. Anything the
+ * would only ever reach a fresh install. A stored pair that is *exactly* the old default was
+ * never a decision — it is what the app wrote for itself — so it moves. Anything the
  * user actually chose is left alone, including switching it off on purpose, which is why
  * `auto: true` with the old threshold is not touched: that is somebody's own setting.
  */
