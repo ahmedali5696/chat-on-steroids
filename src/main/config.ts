@@ -911,8 +911,8 @@ function recalibrateTokens(config: Config): Config {
  * What automatic compaction used to default to, for the same one-time move as above.
  *
  * A config written before 1.7.5 spells the old answer out, so raising the default alone
- * would only ever reach a fresh install. A stored pair that is *exactly* the old default was
- * never a decision — it is what the app wrote for itself — so it moves. Anything the
+ * would only ever reach a fresh install. A stored pair that is *exactly* the old default
+ * was never a decision — it is what the app wrote for itself — so it moves. Anything the
  * user actually chose is left alone, including switching it off on purpose, which is why
  * `auto: true` with the old threshold is not touched: that is somebody's own setting.
  */
