@@ -484,6 +484,15 @@ export interface ControlApiSettings {
   allowActions: boolean;
 }
 
+/**
+ * The opt-in remote web listener that serves this app's own interface to a paired browser on
+ * another device (`src/main/remote-web/server.ts`).
+ */
+export interface RemoteWebSettings {
+  /** Serve the listener and show a pairing code. Off unless the user turns it on; turning it off signs every paired device out. */
+  enabled: boolean;
+}
+
 /** How chats treat their Local Project's files. */
 export interface ProjectsSettings {
   /**
@@ -515,6 +524,7 @@ export interface Config {
   goal: GoalSettings;
   mcp: McpSettings;
   controlApi: ControlApiSettings;
+  remoteWeb: RemoteWebSettings;
   projects: ProjectsSettings;
 }
 
